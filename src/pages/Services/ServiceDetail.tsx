@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, CheckCircle2, Layers } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { Seo } from "@/components/common/Seo";
 import { Reveal } from "@/components/animations/Reveal";
 import { PageBanner } from "@/components/common/PageBanner";

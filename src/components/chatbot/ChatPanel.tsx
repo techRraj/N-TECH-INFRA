@@ -32,15 +32,16 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [captureStage, setCaptureStage] = useState<"idle" | "confirm" | "sending" | "done">("idle");
-  const [capture, setCapture] = useState<{
-    fullName: string;
-    email: string;
-    phone: string;
-    company: string;
-    service: string;
-    description: string;
-  }>({ fullName: "", email: "", phone: "", company: "", service: "", description: "" });
+  const [captureStage, setCaptureStage] = useState<"idle" | "confirm" | "done">("idle");
+  const [sending, setSending] = useState(false);
+  const [capture, setCapture] = useState({
+    fullName: "",
+    email: "",
+    phone: "",
+    company: "",
+    service: "",
+    description: "",
+  });
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -50,7 +51,12 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
   async function send(text: string) {
     const trimmed = text.trim();
     if (!trimmed || busy) return;
-    const userMsg: ChatMessage = { id: nextId(), role: "user", content: trimmed, createdAt: Date.now() };
+    const userMsg: ChatMessage = {
+      id: nextId(),
+      role: "user",
+      content: trimmed,
+      createdAt: Date.now(),
+    };
     const pendingMsg: ChatMessage = {
       id: nextId(),
       role: "assistant",
@@ -75,7 +81,6 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
         )
       );
 
-      // Offer lead capture if user intent is clear
       const intent = /(build|project|discuss|help|interest|quote|requirement|develop)/i.test(trimmed);
       if (intent && captureStage === "idle") {
         setMessages((m) => [
@@ -117,7 +122,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
       timeline: "",
     });
     if (!parsed.success) {
-      const first = parsed.error.errors[0];
+      const first = parsed.error.issues[0];
       setMessages((m) => [
         ...m,
         {
@@ -130,7 +135,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
       ]);
       return;
     }
-    setCaptureStage("sending");
+    setSending(true);
     const res = await submitLead({
       fullName: capture.fullName,
       email: capture.email,
@@ -141,6 +146,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
       source: "RAG Chatbot",
       consent: true,
     });
+    setSending(false);
     if (res.ok) {
       setCaptureStage("done");
       setMessages((m) => [
@@ -153,7 +159,6 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
         },
       ]);
     } else {
-      setCaptureStage("confirm");
       setMessages((m) => [
         ...m,
         {
@@ -170,28 +175,29 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
   function reset() {
     setMessages(initialMessages);
     setCaptureStage("idle");
+    setSending(false);
     setCapture({ fullName: "", email: "", phone: "", company: "", service: "", description: "" });
   }
 
   return (
-    <div className="flex h-[min(640px,80vh)] w-[min(420px,92vw)] flex-col overflow-hidden rounded-2xl border border-[color:var(--line)] bg-white dark:bg-navy shadow-lift">
-      <div className="flex items-center justify-between border-b border-[color:var(--line)] px-4 py-3">
+    <div className="flex h-[min(640px,80vh)] w-[min(420px,92vw)] flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lift">
+      <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-4 py-3">
         <div>
-          <p className="text-sm font-medium text-ink-900 dark:text-white">N TECH INFRA Assistant</p>
+          <p className="text-sm font-semibold text-slate-900 dark:text-white">N TECH INFRA Assistant</p>
           <p className="font-mono text-[10px] uppercase tracking-wider text-brand">Virtual assistant</p>
         </div>
         <div className="flex items-center gap-1">
           <button
             aria-label="Reset conversation"
             onClick={reset}
-            className="grid h-8 w-8 place-items-center rounded-md text-ink/60 hover:text-ink-900 dark:text-slate-400 dark:hover:text-white"
+            className="grid h-8 w-8 place-items-center rounded-md text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
           >
             <RotateCcw className="h-4 w-4" />
           </button>
           <button
             aria-label="Close assistant"
             onClick={onClose}
-            className="grid h-8 w-8 place-items-center rounded-md text-ink/60 hover:text-ink-900 dark:text-slate-400 dark:hover:text-white"
+            className="grid h-8 w-8 place-items-center rounded-md text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -200,17 +206,14 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
 
       <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
         {messages.map((m) => (
-          <div
-            key={m.id}
-            className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
-          >
+          <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
             <div
               className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                 m.role === "user"
                   ? "bg-brand text-white"
                   : m.error
                   ? "bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-200"
-                  : "bg-[#F1F4F9] text-ink-900 dark:bg-white/5 dark:text-slate-100"
+                  : "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100"
               }`}
             >
               {m.pending ? (
@@ -223,7 +226,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
                   {m.sources && m.sources.length > 0 && (
                     <div className="mt-2 space-y-1 border-t border-black/5 pt-2 dark:border-white/10">
                       {m.sources.map((s, i) => (
-                        <p key={i} className="text-[11px] text-ink/60 dark:text-slate-400">
+                        <p key={i} className="text-[11px] text-slate-500 dark:text-slate-400">
                           <span className="font-mono uppercase tracking-wider text-brand">source · </span>
                           {s.title}
                         </p>
@@ -237,58 +240,58 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
         ))}
 
         {captureStage === "confirm" && (
-          <div className="rounded-xl border border-[color:var(--line)] bg-white dark:bg-white/5 p-3 text-sm">
-            <p className="mb-2 font-medium text-ink-900 dark:text-white">Share your details</p>
+          <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-3 text-sm">
+            <p className="mb-2 font-semibold text-slate-900 dark:text-white">Share your details</p>
             <div className="grid grid-cols-2 gap-2">
               <input
                 placeholder="Full name"
                 value={capture.fullName}
                 onChange={(e) => setCapture({ ...capture, fullName: e.target.value })}
-                className="col-span-2 rounded-md border border-[color:var(--line)] bg-transparent px-2 py-1.5 text-sm"
+                className="col-span-2 rounded-md border border-slate-300 dark:border-slate-600 bg-transparent px-2 py-1.5 text-sm"
               />
               <input
                 placeholder="Email"
                 type="email"
                 value={capture.email}
                 onChange={(e) => setCapture({ ...capture, email: e.target.value })}
-                className="col-span-2 rounded-md border border-[color:var(--line)] bg-transparent px-2 py-1.5 text-sm"
+                className="col-span-2 rounded-md border border-slate-300 dark:border-slate-600 bg-transparent px-2 py-1.5 text-sm"
               />
               <input
                 placeholder="Phone (optional)"
                 value={capture.phone}
                 onChange={(e) => setCapture({ ...capture, phone: e.target.value })}
-                className="rounded-md border border-[color:var(--line)] bg-transparent px-2 py-1.5 text-sm"
+                className="rounded-md border border-slate-300 dark:border-slate-600 bg-transparent px-2 py-1.5 text-sm"
               />
               <input
                 placeholder="Service interested in"
                 value={capture.service}
                 onChange={(e) => setCapture({ ...capture, service: e.target.value })}
-                className="rounded-md border border-[color:var(--line)] bg-transparent px-2 py-1.5 text-sm"
+                className="rounded-md border border-slate-300 dark:border-slate-600 bg-transparent px-2 py-1.5 text-sm"
               />
               <textarea
                 placeholder="Project description"
                 value={capture.description}
                 onChange={(e) => setCapture({ ...capture, description: e.target.value })}
-                className="col-span-2 min-h-[64px] rounded-md border border-[color:var(--line)] bg-transparent px-2 py-1.5 text-sm"
+                className="col-span-2 min-h-[64px] rounded-md border border-slate-300 dark:border-slate-600 bg-transparent px-2 py-1.5 text-sm"
               />
             </div>
-            <p className="mt-2 text-[11px] text-ink/60 dark:text-slate-400">
+            <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
               By submitting you consent to N TECH INFRA contacting you about this enquiry.
             </p>
             <button
               onClick={submitCapture}
-              disabled={captureStage === "sending"}
+              disabled={sending}
               className="btn-primary mt-2 w-full text-sm disabled:opacity-50"
             >
-              {captureStage === "sending" ? "Sending…" : "Submit enquiry"}
+              {sending ? "Sending…" : "Submit enquiry"}
             </button>
           </div>
         )}
       </div>
 
       {messages.length <= 1 && (
-        <div className="border-t border-[color:var(--line)] px-4 py-3">
-          <p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-ink/50 dark:text-slate-500">
+        <div className="border-t border-slate-200 dark:border-slate-800 px-4 py-3">
+          <p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-slate-500">
             Suggested
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -296,7 +299,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
               <button
                 key={q}
                 onClick={() => send(q)}
-                className="rounded-full border border-[color:var(--line)] px-3 py-1 text-xs text-ink/80 dark:text-slate-300 hover:bg-brand/5"
+                className="rounded-full border border-slate-200 dark:border-slate-700 px-3 py-1 text-xs text-slate-700 dark:text-slate-300 hover:bg-brand/5"
               >
                 {q}
               </button>
@@ -310,7 +313,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
           e.preventDefault();
           send(input);
         }}
-        className="flex items-center gap-2 border-t border-[color:var(--line)] px-3 py-2"
+        className="flex items-center gap-2 border-t border-slate-200 dark:border-slate-800 px-3 py-2"
       >
         <input
           value={input}
@@ -335,7 +338,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
 function Dot({ delay = 0 }: { delay?: number }) {
   return (
     <span
-      className="inline-block h-1.5 w-1.5 animate-bounce rounded-full bg-ink/50"
+      className="inline-block h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400"
       style={{ animationDelay: `${delay}ms` }}
     />
   );

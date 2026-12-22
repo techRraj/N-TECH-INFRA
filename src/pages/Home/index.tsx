@@ -17,8 +17,7 @@ import {
   GraduationCap,
   Building2,
   Sparkles,
-  Award,
-  Users,
+  
   Gauge,
 } from "lucide-react";
 import { Seo } from "@/components/common/Seo";
