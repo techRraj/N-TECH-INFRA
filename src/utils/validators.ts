@@ -12,7 +12,7 @@ export const leadSchema = z.object({
   description: z.string().min(10, "Tell us a little more about your project").max(4000),
   budget: z.string().optional(),
   timeline: z.string().optional(),
-  consent: z.literal(true, { errorMap: () => ({ message: "Please consent to be contacted" }) }),
+  consent: z.literal(true, { message: "Please consent to be contacted" }),
 });
 
 export type LeadForm = z.infer<typeof leadSchema>;
