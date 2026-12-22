@@ -1,0 +1,225 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+:root {
+  --shell: #f8fafc;
+  --surface: #ffffff;
+  --surface-rgb: 255 255 255;
+
+  --surface-2: #f1f5f9;
+  --surface-2-rgb: 241 245 249;
+
+  --ink: #334155;
+  --ink-strong: #0f172a;
+  --line: rgba(11, 18, 32, 0.09);
+  --line-strong: rgba(11, 18, 32, 0.16);
+  --brand: #2563eb;
+  --cyan: #06b6d4;
+}
+
+.dark {
+  --shell: #060b17;
+  --surface: #0b1220;
+  --surface-rgb: 11 18 32;
+
+  --surface-2: #111b30;
+  --surface-2-rgb: 17 27 48;
+
+  --ink: #cbd5e1;
+  --ink-strong: #f8fafc;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.18);
+}
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--shell);
+    color: var(--ink);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  *:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: rgba(37, 99, 235, 0.2);
+    color: inherit;
+  }
+
+  /* Custom subtle scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.35);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.55);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-shell px-5 sm:px-6 lg:px-8;
+  }
+
+  /* ---------- Typography ---------- */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-brand;
+  }
+  .eyebrow-pill {
+    @apply inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand/[0.07] px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-brand dark:border-brand/30 dark:bg-brand/15 dark:text-blue-300;
+  }
+  .display {
+    @apply font-serif font-normal leading-[1.06] tracking-[-0.02em];
+  }
+  .h1 {
+    @apply display text-4xl sm:text-5xl lg:text-[58px] text-ink-900 dark:text-white;
+  }
+  .h2 {
+    @apply display text-3xl sm:text-4xl lg:text-[44px] text-ink-900 dark:text-white;
+  }
+  .h3 {
+    @apply display text-2xl sm:text-[28px] text-ink-900 dark:text-white;
+  }
+  .lede {
+    @apply text-base sm:text-lg text-ink/80 dark:text-slate-300 leading-relaxed;
+  }
+
+  /* ---------- Surfaces & Cards ---------- */
+  .card {
+    @apply relative rounded-2xl border border-[color:var(--line)] bg-[color:var(--surface)] p-6 shadow-soft transition-all duration-300;
+  }
+  .card-interactive {
+    @apply card hover:-translate-y-1 hover:border-brand/35 hover:shadow-lift;
+  }
+  .card-glass {
+    @apply relative rounded-2xl border border-white/15 bg-white/[0.04] backdrop-blur-xl;
+  }
+  .card-glow {
+    @apply relative overflow-hidden rounded-2xl border border-[color:var(--line)] bg-[color:var(--surface)] p-6 shadow-soft;
+  }
+  .card-glow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(400px circle at top right, rgba(37, 99, 235, 0.08), transparent 60%);
+    pointer-events: none;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-200;
+  }
+  .btn-primary {
+    @apply btn bg-brand text-white shadow-[0_8px_24px_-6px_rgba(37,99,235,0.55)] hover:bg-brand-600 hover:shadow-[0_12px_28px_-6px_rgba(37,99,235,0.65)] active:scale-[0.98];
+  }
+  .btn-ghost {
+    @apply btn border border-[color:var(--line-strong)] bg-[color:var(--surface)] text-ink-900 hover:border-brand/40 hover:bg-brand/[0.04] dark:text-white dark:hover:bg-white/[0.06];
+  }
+  .btn-dark {
+    @apply btn bg-navy text-white hover:bg-navy-900 dark:bg-white dark:text-navy dark:hover:bg-slate-100;
+  }
+
+  /* ---------- Section Layout ---------- */
+  .section {
+    @apply py-20 sm:py-24 lg:py-28;
+  }
+  .section-tight {
+    @apply py-14 sm:py-16;
+  }
+ .section-alt {
+  @apply bg-surface-2/60;
+}
+  .divider {
+    @apply h-px w-full bg-[color:var(--line)];
+  }
+
+  /* ---------- Tags & Badges ---------- */
+  .tag {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-[color:var(--line)] bg-[color:var(--surface)] px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-ink/75 dark:text-slate-300;
+  }
+  .tag-brand {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand/10 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-brand dark:text-blue-300;
+  }
+
+  /* ---------- Icon Tiles ---------- */
+  .icon-tile {
+    @apply grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-brand/15 bg-gradient-to-br from-brand/15 via-brand/5 to-cyan/10 text-brand transition-transform duration-300 group-hover:scale-105;
+  }
+  .icon-tile-lg {
+    @apply grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-brand/20 bg-gradient-to-br from-brand/20 via-brand/5 to-cyan/15 text-brand;
+  }
+  .icon-tile-cyan {
+    @apply grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-cyan/20 bg-gradient-to-br from-cyan/20 to-brand/10 text-cyan;
+  }
+
+  /* ---------- Visual Backgrounds ---------- */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .bg-grid-sm {
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.1) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.1) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .bg-dots {
+    background-image: radial-gradient(rgba(148, 163, 184, 0.25) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .mask-fade-b {
+    mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
+  }
+  .hero-mesh {
+    background-image:
+      radial-gradient(55% 55% at 82% 12%, rgba(37, 99, 235, 0.16), transparent 62%),
+      radial-gradient(45% 45% at 10% 85%, rgba(6, 182, 212, 0.12), transparent 60%),
+      radial-gradient(35% 35% at 50% 50%, rgba(37, 99, 235, 0.06), transparent 70%);
+  }
+
+  /* ---------- Form Controls ---------- */
+  .input {
+    @apply w-full rounded-xl border border-[color:var(--line-strong)] bg-[color:var(--surface)] px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink/40 outline-none transition-all focus:border-brand focus:ring-4 focus:ring-brand/10 dark:text-white dark:placeholder:text-slate-500;
+  }
+  .input-label {
+    @apply mb-1.5 block text-sm font-medium text-ink-900 dark:text-white;
+  }
+
+  /* ---------- Logo Pill ---------- */
+  .logo-pill {
+    @apply flex items-center justify-center gap-2.5 rounded-xl border border-[color:var(--line)] bg-[color:var(--surface)] px-4 py-3 text-sm font-medium text-ink-900/85 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-soft dark:text-slate-200;
+  }
+}
