@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { Chatbot } from "@/components/chatbot/Chatbot";
+import { BackToTop } from "@/components/common/BackToTop";
 import { useLenis } from "@/hooks/useLenis";
 
 export function Layout() {
@@ -10,9 +11,9 @@ export function Layout() {
   useLenis();
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col overflow-x-hidden">
       <Navbar />
-      <main className="flex-1 pt-16">
+      <main className="flex-1 pt-[76px]">
         <AnimatePresence mode="wait">
           <motion.div
             key={location.pathname}
@@ -26,6 +27,7 @@ export function Layout() {
         </AnimatePresence>
       </main>
       <Footer />
+      <BackToTop />
       <Chatbot />
     </div>
   );

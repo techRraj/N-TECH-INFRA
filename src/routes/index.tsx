@@ -19,7 +19,7 @@ const FAQ = lazy(() => import("@/pages/FAQ"));
 const PrivacyPolicy = lazy(() => import("@/pages/Legal/PrivacyPolicy"));
 const Terms = lazy(() => import("@/pages/Legal/Terms"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
-
+const BlogDetail = lazy(() => import("@/pages/BlogDetail"));
 export const routes: RouteObject[] = [
   {
     element: <Layout />,
@@ -35,6 +35,7 @@ export const routes: RouteObject[] = [
       { path: "/portfolio", element: <Portfolio /> },
       { path: "/careers", element: <Careers /> },
       { path: "/blog", element: <Blog /> },
+      { path: "/blog/:slug", element: <BlogDetail /> },
       { path: "/contact", element: <Contact /> },
       { path: "/get-quote", element: <GetQuote /> },
       { path: "/faq", element: <FAQ /> },

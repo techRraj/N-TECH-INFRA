@@ -35,8 +35,8 @@ const columns = [
 export function Footer() {
   return (
     <footer className="mt-24 border-t border-[color:var(--line)] bg-white dark:bg-navy">
-      <div className="shell grid gap-10 py-14 md:grid-cols-5">
-        <div className="md:col-span-2">
+      <div className="shell grid grid-cols-2 gap-8 py-12 sm:grid-cols-3 md:grid-cols-5 md:gap-10 md:py-14">
+        <div className="col-span-2 sm:col-span-3 md:col-span-2">
           <div className="flex items-center gap-2 font-semibold text-ink-900 dark:text-white">
             <span className="grid h-8 w-8 place-items-center rounded-md bg-brand text-white font-mono text-xs">
               NT

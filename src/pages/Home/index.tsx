@@ -27,7 +27,9 @@ import { techGroups } from "@/data/technologies";
 import { getServiceIcon } from "@/components/common/ServiceIcons";
 import { PartnerMarquee, PartnerDirectory } from "@/components/common/PartnerSection";
 import { CarouselSlider } from "@/components/common/CarouselSlider";
-
+import { blogPosts } from "@/data/blogPosts";
+import { getCategoryIcon } from "@/components/blog/categoryIcons";
+import { BlogCover } from "@/components/blog/BlogCover";
 const process = [
   { step: "Discover", detail: "Workshops to map goals, constraints, and measurable success criteria." },
   { step: "Architect", detail: "System blueprint, UX flows, and phased delivery roadmap agreed up front." },
@@ -139,7 +141,7 @@ export default function Home() {
               </Reveal>
 
               <Reveal delay={0.24}>
-                <div className="mt-9 grid max-w-lg grid-cols-3 gap-3 border-t border-slate-200 dark:border-slate-800 pt-6">
+                <div className="mt-9 grid max-w-lg grid-cols-3 gap-2 sm:gap-3 border-t border-slate-200 dark:border-slate-800 pt-6">
                   {[
                     { label: "Service Capabilities", value: "26+" },
                     { label: "Core Categories", value: "6" },
@@ -456,7 +458,7 @@ export default function Home() {
               {showcaseSlides.map((proj) => (
                 <div
                   key={proj.title}
-                  className="card-interactive grid gap-8 md:grid-cols-12 md:items-center !p-8"
+                 className="card-interactive grid gap-8 md:grid-cols-12 md:items-center !p-5 sm:!p-8"
                 >
                   <div className="md:col-span-8">
                     <div className="flex flex-wrap items-center gap-3">
@@ -640,7 +642,64 @@ export default function Home() {
           </div>
         </div>
       </section>
+{/* ================= LATEST BLOG ================= */}
+<section className="section">
+  <div className="shell">
+    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <Reveal>
+        <span className="eyebrow-pill">Engineering Blog</span>
+        <h2 className="h2 mt-4 max-w-2xl">Latest insights & technology guides.</h2>
+        <p className="mt-3 max-w-2xl text-sm text-slate-600 dark:text-slate-400">
+          Deep dives on frontend, backend, AI, cloud, security, and enterprise architecture.
+        </p>
+      </Reveal>
+      <Link to="/blog" className="btn-ghost shrink-0">
+        View all articles <ArrowRight className="h-4 w-4" />
+      </Link>
+    </div>
 
+    <div className="mt-10 grid gap-5 md:grid-cols-3">
+      {blogPosts.slice(0, 3).map((post, i) => {
+        const Icon = getCategoryIcon(post.category);
+        return (
+          <Reveal key={post.slug} delay={i * 0.06}>
+            <Link
+              to={`/blog/${post.slug}`}
+              className="card-interactive group flex h-full flex-col overflow-hidden !p-0"
+            >
+              <BlogCover
+                src={post.image}
+                alt={post.imageAlt}
+                category={post.category}
+                className="border-b border-slate-200 dark:border-slate-800"
+              />
+              <div className="flex flex-1 flex-col p-5">
+                <div className="flex items-center justify-between">
+                  <div className="icon-tile">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <span className="tag-brand">{post.category}</span>
+                </div>
+                <h3 className="mt-4 text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand transition-colors">
+                  {post.title}
+                </h3>
+                <p className="mt-2 flex-1 text-sm text-slate-600 dark:text-slate-400">
+                  {post.excerpt}
+                </p>
+                <div className="mt-4 flex items-center justify-between border-t border-slate-200 dark:border-slate-800 pt-3 text-xs text-slate-500 dark:text-slate-400">
+                  <span>{post.readTime}</span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-brand">
+                    Read article <ArrowUpRight className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+              </div>
+            </Link>
+          </Reveal>
+        );
+      })}
+    </div>
+  </div>
+</section>
       {/* ================= FAQ ================= */}
       <section className="section">
         <div className="shell max-w-3xl">

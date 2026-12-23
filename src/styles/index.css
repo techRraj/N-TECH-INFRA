@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 @layer base {
+
 :root {
   --shell: #f8fafc;
   --surface: #ffffff;
@@ -18,7 +19,9 @@
   --brand: #2563eb;
   --cyan: #06b6d4;
 }
-
+html, body {
+  overflow-x: hidden;
+}
 .dark {
   --shell: #060b17;
   --surface: #0b1220;
@@ -87,6 +90,15 @@
 }
 
 @layer components {
+
+  /* Ensure hover works on desktop and active gives touch feedback */
+@media (hover: hover) {
+  .btn-primary:hover { transform: translateY(-1px); }
+  .btn-ghost:hover { transform: translateY(-1px); }
+}
+.btn-primary:active, .btn-ghost:active { transform: scale(0.98); }
+
+.pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
   .shell {
     @apply mx-auto w-full max-w-shell px-5 sm:px-6 lg:px-8;
   }
